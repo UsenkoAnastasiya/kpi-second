@@ -1,0 +1,112 @@
+@startuml process-uc2
+title UC-2 «Видати примірник»: activity-діаграма (S-02, S-03, S-07 + сповіщення читача)
+
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #333333
+skinparam ArrowFontSize 13
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #333333
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #B8860B
+skinparam swimlaneWidth 360
+skinparam swimlaneTitleFontSize 18
+
+|Librarian|
+start
+:issueCopy(readerId, copyId)>
+-[#2563eb,dashed]-> issueCopy;
+
+|System|
+:issueCopy → createLoan<
+:ReaderRepository.findById(readerId);
+
+if (reader == null?) then (так)
+  :ReaderNotFoundError>
+  -[#2563eb,dashed]-> помилка;
+  |Librarian|
+  :ReaderNotFoundError<
+  stop
+else (ні)
+  |System|
+  :BookCopyRepository.findById(copyId);
+
+  if (copy.status != "available"?) then (так)
+    :CopyUnavailableError>
+    -[#2563eb,dashed]-> помилка;
+    |Librarian|
+    :CopyUnavailableError<
+    stop
+  else (ні)
+    |System|
+    :loaned_at = currentDate();
+    :due_at = loaned_at + 14 днів;
+    :LoanRepository.save(loan);
+    :BookCopyRepository.updateStatus(copyId, "on_loan");
+    note right
+      Транзакція (ADR-0003, ЛР3):
+      save і updateStatus разом
+    end note
+
+    fork
+      :LoanCreatedResult(loan_id, due_at)>
+      -[#2563eb,dashed]-> результат;
+      |Librarian|
+      :LoanCreatedResult<
+    fork again
+      |System|
+      :attempt = 0;
+      repeat
+        :attempt = attempt + 1;
+        :NotifyLoanIssued(email, loan_id, due_at)>
+        -[#2563eb,dashed]-> сповіщення;
+        |Notification Service|
+        :NotifyLoanIssued<
+        switch (як відповідає NS?)
+        case (    так)
+          :NotificationAccepted>
+        case (    відмова)
+          :NotificationRejected(reason)>
+        case (    мовчить)
+          :відповіді немає;
+        endswitch
+        -[#2563eb,dashed]-> відповідь або тиша;
+        |System|
+        switch (що надійде першим?)
+        case (    ack)
+          :NotificationAccepted<
+          :outcome = accepted;
+        case (    reject)
+          :NotificationRejected<
+          :outcome = rejected;
+        case (    таймер)
+          :таймер 10 с<
+          :outcome = timeout;
+        endswitch
+      repeat while (timeout і attempt < 3?) is (повтор) not (далі)
+      if (outcome != accepted?) then (так)
+        :журнал: сповіщення не доставлено;
+        note right
+          Видача НЕ скасовується.
+          Бібліотекара про збій
+          не повідомляємо.
+        end note
+      else (ні)
+      endif
+    end fork
+
+    |System|
+    stop
+  endif
+endif
+
+legend right
+  |= Позначення |= Значення |
+  | :текст> | send signal |
+  | :текст< | accept event (повідомлення / таймер) |
+  | синя пунктирна | message flow між ролями |
+  | fork … end fork | паралельні гілки і join |
+  | ◉ | activity final |
+end legend
+@enduml
