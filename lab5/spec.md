@@ -65,3 +65,4 @@ UI → API → Services → Data Access → БД; шари не пропуска
 6. Назви lab3 (`LoanController`, `LoanService`, `issueCopy`, `createLoan`, `findById`, `save`, `updateStatus`) збігаються з діаграмою.
 7. Кожна зовнішня інтеграція має required-інтерфейс і причину в попередніх моделях.
 8. Діаграма є текстом (`.puml`) і рендером (`.png`, `.svg`).
+9. Інтерфейси пошуку (`ICatalogApi`, `ICatalogService`) приймають `title`, `isbn` або `full_name` автора (REQ-01); кожна сутність lab1, потрібна цій вимозі (BOOK, AUTHOR), має репозиторій у Data Access і provided-інтерфейс.
