@@ -1,0 +1,125 @@
+@startuml
+title Міська бібліотека: компонентна діаграма
+top to bottom direction
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam packageStyle rectangle
+skinparam ranksep 45
+skinparam nodesep 18
+skinparam ArrowColor #444444
+skinparam ComponentBorderColor #444444
+skinparam InterfaceBorderColor #444444
+
+actor "Бібліотекар" as Librarian
+actor "Читач" as Reader
+
+rectangle "Межа системи: Library Information System" as SYS #FFFFFF {
+
+  package "UI" {
+    component [Librarian UI] as LibUI
+    component [Reader UI] as RdrUI
+  }
+
+  interface ILoanApi
+  interface ICatalogApi
+  interface IReportApi
+
+  package "API" {
+    component [LoanController] as LoanCtl
+    component [CatalogController] as CatCtl
+    component [ReportController] as RepCtl
+  }
+
+  interface ILoanService
+  interface ICatalogService
+  interface IOverdueService
+
+  package "Services" {
+    component [LoanService] as LoanSvc
+    component [CatalogService] as CatSvc
+    component [OverdueService] as OverSvc
+    component [NotificationGateway] as NGw
+  }
+
+  interface IReaderRepo
+  interface ICopyRepo
+  interface ILoanRepo
+  interface IBookRepo
+  interface INotifier
+
+  package "Data Access" {
+    component [ReaderRepository] as RdrRepo
+    component [BookCopyRepository] as CopyRepo
+    component [LoanRepository] as LoanRepo
+    component [BookRepository] as BookRepo
+  }
+
+  interface SQL
+
+  database "Library DB\nREADER, BOOK_COPY, LOAN, BOOK,\nPUBLISHER, AUTHOR, GENRE" as DB
+}
+
+interface INotificationApi
+component [Notification Service] <<external>> as NS
+
+Librarian --> LibUI
+Reader --> RdrUI
+
+' provided (lollipop): інтерфейс над провайдером
+LoanCtl -up- ILoanApi
+CatCtl -up- ICatalogApi
+RepCtl -up- IReportApi
+LoanSvc -up- ILoanService
+CatSvc -up- ICatalogService
+OverSvc -up- IOverdueService
+RdrRepo -up- IReaderRepo
+CopyRepo -up- ICopyRepo
+LoanRepo -up- ILoanRepo
+BookRepo -up- IBookRepo
+NGw -up- INotifier
+DB -up- SQL
+NS -up- INotificationApi
+
+' required (socket): залежність від споживача до інтерфейсу
+LibUI ..> ILoanApi
+RdrUI ..> ILoanApi
+LibUI ..> ICatalogApi
+RdrUI ..> ICatalogApi
+LibUI ..> IReportApi
+
+LoanCtl ..> ILoanService
+CatCtl ..> ICatalogService
+RepCtl ..> IOverdueService
+
+LoanSvc ..> IReaderRepo
+LoanSvc ..> ICopyRepo
+LoanSvc ..> ILoanRepo
+LoanSvc ..> IBookRepo
+LoanSvc ..> INotifier
+CatSvc ..> IBookRepo
+OverSvc ..> ILoanRepo
+OverSvc ..> IReaderRepo
+OverSvc ..> INotifier
+
+RdrRepo ..> SQL
+CopyRepo ..> SQL
+LoanRepo ..> SQL
+BookRepo ..> SQL
+
+NGw ..> INotificationApi
+
+' розкладка шарами зверху вниз
+LibUI -[hidden]down- LoanCtl
+LoanCtl -[hidden]down- LoanSvc
+NGw -[hidden]down- RdrRepo
+LoanSvc -[hidden]down- RdrRepo
+RdrRepo -[hidden]down- DB
+
+legend right
+  |= Позначення |= Значення |
+  | ─○ | provided-інтерфейс: компонент його реалізує |
+  | ┄> | required-інтерфейс: компонент його використовує |
+  | <<external>> | система поза межею |
+endlegend
+@enduml
