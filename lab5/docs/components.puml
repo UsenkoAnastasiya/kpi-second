@@ -46,6 +46,7 @@ rectangle "Межа системи: Library Information System" as SYS #FFFFFF {
   interface ICopyRepo
   interface ILoanRepo
   interface IBookRepo
+  interface IAuthorRepo
   interface INotifier
 
   package "Data Access" {
@@ -53,6 +54,7 @@ rectangle "Межа системи: Library Information System" as SYS #FFFFFF {
     component [BookCopyRepository] as CopyRepo
     component [LoanRepository] as LoanRepo
     component [BookRepository] as BookRepo
+    component [AuthorRepository] as AuthRepo
   }
 
   interface SQL
@@ -77,6 +79,7 @@ RdrRepo -up- IReaderRepo
 CopyRepo -up- ICopyRepo
 LoanRepo -up- ILoanRepo
 BookRepo -up- IBookRepo
+AuthRepo -up- IAuthorRepo
 NGw -up- INotifier
 DB -up- SQL
 NS -up- INotificationApi
@@ -98,6 +101,7 @@ LoanSvc ..> ILoanRepo
 LoanSvc ..> IBookRepo
 LoanSvc ..> INotifier
 CatSvc ..> IBookRepo
+CatSvc ..> IAuthorRepo
 OverSvc ..> ILoanRepo
 OverSvc ..> IReaderRepo
 OverSvc ..> INotifier
@@ -106,6 +110,7 @@ RdrRepo ..> SQL
 CopyRepo ..> SQL
 LoanRepo ..> SQL
 BookRepo ..> SQL
+AuthRepo ..> SQL
 
 NGw ..> INotificationApi
 
