@@ -39,6 +39,7 @@ rectangle "Межа системи: Library Information System" as SYS #FFFFFF {
     component [LoanService] as LoanSvc
     component [CatalogService] as CatSvc
     component [OverdueService] as OverSvc
+    component "ReminderScheduler\n(ініціатор: час)" as RemSch
     component [NotificationGateway] as NGw
   }
 
@@ -105,6 +106,9 @@ CatSvc ..> IAuthorRepo
 OverSvc ..> ILoanRepo
 OverSvc ..> IReaderRepo
 OverSvc ..> INotifier
+RemSch ..> ILoanRepo
+RemSch ..> IReaderRepo
+RemSch ..> INotifier
 
 RdrRepo ..> SQL
 CopyRepo ..> SQL
