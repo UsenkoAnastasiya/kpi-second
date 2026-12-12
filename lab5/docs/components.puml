@@ -100,7 +100,7 @@ LoanSvc ..> IReaderRepo
 LoanSvc ..> ICopyRepo
 LoanSvc ..> ILoanRepo
 LoanSvc ..> IBookRepo
-LoanSvc ..> INotifier
+LoanSvc ..> INotifier : <<async>>
 CatSvc ..> IBookRepo
 CatSvc ..> IAuthorRepo
 OverSvc ..> ILoanRepo
@@ -130,5 +130,6 @@ legend right
   | ─○ | provided-інтерфейс: компонент його реалізує |
   | ┄> | required-інтерфейс: компонент його використовує |
   | <<external>> | система поза межею |
+  | <<async>> | виклик не блокує відповідь викликачу |
 endlegend
 @enduml
